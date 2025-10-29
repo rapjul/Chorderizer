@@ -1,14 +1,6 @@
-from typing import (  # Union was in the original get_numbered_option
-    Any,
-    Dict,
-    Optional,
-    Tuple,
-    Union,
-)
+from typing import Any, Dict, Mapping, Optional, Tuple
 
-from .theory_utils import (
-    MusicTheory,  # Mapping was also used but not defined here, let's use Dict for now.
-)
+from chorderizer.theory_utils import MusicTheory
 
 
 # -----------------------------------------------------------------------------
@@ -35,7 +27,7 @@ def get_yes_no_answer(prompt: str) -> bool:
 
 def get_numbered_option(
     prompt: str,
-    options: Dict[Union[str, int], Any],
+    options: Mapping[Any, Any],
     allow_cancel: bool = True,
     cancel_key: str = "0",
 ) -> Optional[str]:
@@ -192,18 +184,19 @@ class UIManager:
 
         if get_yes_no_answer("Add slight randomization to velocity?"):
             try:
-                rand_in = input(f"Randomization range (+/-) [default: 5]: ").strip()
+                rand_in = input("Randomization range (+/-) [default: 5]: ").strip()
                 if rand_in:
                     options["velocity_randomization_range"] = int(rand_in)
                 options["velocity_randomization_range"] = max(
                     0, min(20, options["velocity_randomization_range"])
                 )
             except ValueError:
-                print(f"\033[31mInvalid range, using 0.\033[0m")
+                print("\033[31mInvalid range, using 0.\033[0m")
 
         chord_instr_key = get_numbered_option(
             "Instrument for chords:", self.theory.MIDI_PROGRAMS, allow_cancel=False
         )  # Must select an instrument
+        assert chord_instr_key is not None, "Instrument selection required"
         options["chord_instrument"] = int(chord_instr_key)
 
         options["add_bass_track"] = get_yes_no_answer("Add bass track (root notes)?")
@@ -211,6 +204,7 @@ class UIManager:
             bass_instr_key = get_numbered_option(
                 "Instrument for bass:", self.theory.MIDI_PROGRAMS, allow_cancel=False
             )
+            assert bass_instr_key is not None, "Bass instrument selection required"
             options["bass_instrument"] = int(bass_instr_key)
 
         if get_yes_no_answer(
@@ -238,7 +232,7 @@ class UIManager:
         ):
             try:
                 strum_in = input(
-                    f"Strum delay between notes (milliseconds) [default: 15ms]: "
+                    "Strum delay between notes (milliseconds) [default: 15ms]: "
                 ).strip()
                 if strum_in:
                     options["strum_delay_ms"] = int(strum_in)
@@ -246,5 +240,5 @@ class UIManager:
                     0, min(100, options["strum_delay_ms"])
                 )  # Cap delay
             except ValueError:
-                print(f"\033[31mInvalid strum delay, using 0.\033[0m")
+                print("\033[31mInvalid strum delay, using 0.\033[0m")
         return options

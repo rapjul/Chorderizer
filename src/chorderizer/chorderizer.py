@@ -1,25 +1,13 @@
-import os
-import random  # Keep for now, might be used in main logic not yet fully reviewed
-from typing import (  # Keep Union for transpose_chord_names if needed
-    Any,
-    Dict,
-    List,
-    Optional,
-    Tuple,
-    Union,
-)
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
-from .generators import ChordGenerator, MidiGenerator, TablatureGenerator
-
-# Imports from new modules
-from .theory_utils import MusicTheory, MusicTheoryUtils
-from .ui import (
+from chorderizer.generators import ChordGenerator, MidiGenerator, TablatureGenerator
+from chorderizer.theory_utils import MusicTheory, MusicTheoryUtils
+from chorderizer.ui import (
     UIManager,
     get_chord_settings,
-    get_numbered_option,  # Though UIManager uses it, main might call it directly too
     get_tablature_filter,
     get_yes_no_answer,
-    print_operation_cancelled,  # Added as it's used in get_numbered_option, which might be used in main
     print_welcome_message,
 )
 
@@ -96,28 +84,29 @@ def transpose_chord_names(
 # Main Program Logic (Remains in chorderizer.py)
 # -----------------------------------------------------------------------------
 def _generate_midi_filename_helper(
-    tonic: str, scale_info: Dict[str, Any], base_dir: str, prefix: str = "prog_"
-) -> str:
+    tonic: str,
+    scale_info: Dict[str, Any],
+    base_dir: Path,
+    prefix: str = "prog_",
+) -> Path:
     safe_tonic = tonic.replace("#", "sharp").replace("b", "flat")
     safe_scale_name = (
         scale_info["name"].replace(" ", "_").replace("(", "").replace(")", "")
     )
     filename = f"{prefix}{safe_tonic}_{safe_scale_name}.mid"
-    return os.path.join(base_dir, filename)
+    return base_dir.joinpath(filename)
 
 
 def main():
     theory = MusicTheory()
-    ui = UIManager(theory)  # UIManager now imported
-    chord_builder = ChordGenerator(theory)  # ChordGenerator now imported
-    tab_builder = TablatureGenerator(theory)  # TablatureGenerator now imported
-    midi_builder = MidiGenerator(theory)  # MidiGenerator now imported
+    ui = UIManager(theory)
+    chord_builder = ChordGenerator(theory)
+    tab_builder = TablatureGenerator(theory)
+    midi_builder = MidiGenerator(theory)
 
-    print_welcome_message()  # Imported from ui.py
-    home_directory = os.path.expanduser("~")
-    midi_export_default_dir = os.path.join(
-        home_directory, "chord_generator_midi_exports"
-    )
+    print_welcome_message()
+    home_directory = Path.home()
+    midi_export_default_dir = home_directory.joinpath("chord_generator_midi_exports")
 
     while True:
         print("\n" + "=" * 70)
@@ -126,7 +115,6 @@ def main():
             print("\033[32mExiting program.\033[0m")
             break
 
-        # get_chord_settings and get_tablature_filter are imported from ui.py
         chord_settings_tuple = get_chord_settings()
         if chord_settings_tuple is None:
             continue  # User cancelled
@@ -137,8 +125,8 @@ def main():
             chord_builder.generate_scale_chords(
                 selected_scale_tonic,
                 selected_scale_info,
-                selected_extension_lvl,
-                selected_inversion_idx,
+                selected_extension_lvl if selected_extension_lvl is not None else 0,
+                selected_inversion_idx if selected_inversion_idx is not None else 0,
             )
         )
 
@@ -272,9 +260,9 @@ def main():
             selected_scale_tonic, selected_scale_info, midi_export_default_dir
         )
 
-        output_midi_filename = input(
-            f"Enter MIDI filename [default: {suggested_midi_path}]: "
-        ).strip()
+        output_midi_filename = Path(
+            input(f"Enter MIDI filename [default: {suggested_midi_path}]: ").strip()
+        )
         if not output_midi_filename:
             output_midi_filename = suggested_midi_path
 
@@ -301,10 +289,18 @@ def main():
                     ):
                         trans_chord_names_actual, _, trans_midi_notes_actual, _ = (
                             chord_builder.generate_scale_chords(
-                                new_tonic,
-                                new_scale_data,
-                                selected_extension_lvl,
-                                selected_inversion_idx,
+                                scale_tonic_str=new_tonic,
+                                scale_info=new_scale_data,
+                                extension_level=(
+                                    selected_extension_lvl
+                                    if selected_extension_lvl is not None
+                                    else 0
+                                ),
+                                inversion=(
+                                    selected_inversion_idx
+                                    if selected_inversion_idx is not None
+                                    else 0
+                                ),
                             )
                         )
                         if trans_chord_names_actual:
@@ -328,21 +324,27 @@ def main():
                                         }
                                     )
                             if transposed_chords_for_midi:
-                                sugg_trans_path = _generate_midi_filename_helper(
-                                    new_tonic,
-                                    new_scale_data,
-                                    midi_export_default_dir,
-                                    prefix="prog_TRANSP_",
+                                suggested_transposed_path = (
+                                    _generate_midi_filename_helper(
+                                        new_tonic,
+                                        new_scale_data,
+                                        midi_export_default_dir,
+                                        prefix="prog_TRANSP_",
+                                    )
                                 )
 
-                                trans_midi_fname_out = input(
-                                    f"Enter transposed MIDI filename [default: {sugg_trans_path}]: "
-                                ).strip()
-                                if not trans_midi_fname_out:
-                                    trans_midi_fname_out = sugg_trans_path
+                                transposed_midi_fname_out = Path(
+                                    input(
+                                        f"Enter transposed MIDI filename [default: {suggested_transposed_path}]: "
+                                    ).strip()
+                                )
+                                if not transposed_midi_fname_out:
+                                    transposed_midi_fname_out = (
+                                        suggested_transposed_path
+                                    )
                                 midi_builder.generate_midi_file(
                                     transposed_chords_for_midi,
-                                    trans_midi_fname_out,
+                                    transposed_midi_fname_out,
                                     advanced_midi_opts,
                                 )
 

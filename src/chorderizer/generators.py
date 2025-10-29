@@ -1,10 +1,10 @@
-import os
 import random
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from mido import Message, MetaMessage, MidiFile, MidiTrack, bpm2tempo
 
-from .theory_utils import MusicTheory, MusicTheoryUtils
+from chorderizer.theory_utils import MusicTheory, MusicTheoryUtils
 
 
 # -----------------------------------------------------------------------------
@@ -100,20 +100,32 @@ class ChordGenerator:
                             chord_type_to_use, degree_display_suffix
                         )
 
-            # Get intervals for the determined chord type
-            chord_intervals_relative = list(
-                self.theory.CHORD_STRUCTURES.get(
-                    chord_type_to_use,
-                    self.theory.CHORD_STRUCTURES.get(base_quality, []),
+            # Get intervals for the determined chord type (safe lookup: ensure keys are str)
+            if (
+                isinstance(chord_type_to_use, str)
+                and chord_type_to_use in self.theory.CHORD_STRUCTURES
+            ):
+                chord_intervals_relative = list(
+                    self.theory.CHORD_STRUCTURES[chord_type_to_use]
                 )
-            )
+            else:
+                chord_intervals_relative = list(
+                    self.theory.CHORD_STRUCTURES.get(base_quality, [])
+                )
             if not chord_intervals_relative:  # Fallback if type is unknown
                 print(
                     f"\033[33mWarning: Chord structure for '{chord_type_to_use}' or '{base_quality}' not found. Skipping chord for degree {degree_roman}.\033[0m"
                 )
                 continue
 
-            final_chord_display_name = chord_root_name + degree_display_suffix
+            # Ensure degree_display_suffix is a string (handle None or unexpected types)
+            if isinstance(degree_display_suffix, str):
+                suffix = degree_display_suffix
+            else:
+                suffix = (
+                    "" if degree_display_suffix is None else str(degree_display_suffix)
+                )
+            final_chord_display_name = chord_root_name + suffix
 
             # Apply inversion
             if 0 < inversion < len(chord_intervals_relative):
@@ -299,7 +311,7 @@ class MidiGenerator:
     def generate_midi_file(
         self,
         chords_to_process: List[Dict[str, Any]],
-        output_filename: str,
+        output_filename: Path,
         midi_options: Dict[str, Any],
     ) -> None:
         ticks_per_beat = 480  # Standard resolution
@@ -537,9 +549,9 @@ class MidiGenerator:
                         )
                     )
         try:
-            output_directory = os.path.dirname(output_filename)
-            if output_directory and not os.path.exists(output_directory):
-                os.makedirs(output_directory, exist_ok=True)
+            output_directory = output_filename.parent
+            if output_directory.exists():
+                output_directory.mkdir(parents=True, exist_ok=True)
                 print(f"\033[32mDirectory '{output_directory}' created.\033[0m")
             midi_file.save(output_filename)
             print(
