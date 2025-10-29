@@ -1,3 +1,40 @@
+[project]
+name = "chorderizer"
+version = "1.0.1"
+description = "Un generador avanzado de progresiones de acordes MIDI."
+readme = "README.md"
+license = { file = "LICENSE.md" }
+authors = [
+  { name = "Julio César Martinez", email = "julioglez.93@gmail.com" },
+]
+requires-python = ">=3.7, <4.0"  # Basado en el uso de type hints y f-strings
+dependencies = [
+  "mido>=1.2.9",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",  # O Beta, Production/Stable según corresponda
+  "Intended Audience :: End Users/Desktop",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.7",
+  "Programming Language :: Python :: 3.8",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Multimedia :: Sound/Audio :: MIDI",
+  "Topic :: Artistic Software",
+  "Operating System :: OS Independent",
+]
+[project.urls]
+Homepage = "https://github.com/julesklord/Chorderizer"
+
+[project.scripts]
+chorderizer = "chorderizer.chorderizer:main"  # Permite ejecutar 'chorderizer' desde la terminal
+
 [build-system]
-requires = ["setuptools>=42", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
