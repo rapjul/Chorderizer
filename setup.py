@@ -1,9 +1,13 @@
 import os
-from setuptools import setup, find_packages
+
+from setuptools import find_packages, setup
 
 # Para incluir el README.md como descripción larga.
 try:
-    with open(os.path.join(os.path.abspath(os.path.dirname(__file__)), 'README.md'), encoding='utf-8') as f:
+    with open(
+        os.path.join(os.path.abspath(os.path.dirname(__file__)), "README.md"),
+        encoding="utf-8",
+    ) as f:
         long_description = f.read()
 except FileNotFoundError:
     long_description = "Un generador avanzado de progresiones de acordes MIDI basado en teoría musical."
@@ -11,14 +15,16 @@ except FileNotFoundError:
 setup(
     name="chorderizer",
     version="1.0.1",  # Versión inicial de tu proyecto
-    author="Julio César Martinez", 
-    author_email="julioglez.93@gmail.com",  
+    author="Julio César Martinez",
+    author_email="julioglez.93@gmail.com",
     description="Un generador avanzado de progresiones de acordes MIDI.",
     long_description=long_description,
     long_description_content_type="text/markdown",
     url="https://github.com/julesklord/Chorderizer",  # URL del proyecto
     package_dir={"": "src"},  # Le dice a setuptools que los paquetes están en src/
-    packages=find_packages(where="src"),  # Encuentra automáticamente el paquete 'chorderizer' en src/
+    packages=find_packages(
+        where="src"
+    ),  # Encuentra automáticamente el paquete 'chorderizer' en src/
     python_requires=">=3.7",  # Basado en el uso de type hints y f-strings
     install_requires=[
         "mido>=1.2.9",  # Dependencia principal
@@ -29,7 +35,7 @@ setup(
         ],
     },
     classifiers=[
-        "Development Status :: 3 - Alpha", # O Beta, Production/Stable según corresponda
+        "Development Status :: 3 - Alpha",  # O Beta, Production/Stable según corresponda
         "Intended Audience :: End Users/Desktop",
         "Intended Audience :: Developers",
         "License :: OSI Approved :: MIT License",  # Elige tu licencia y actualiza aquí
